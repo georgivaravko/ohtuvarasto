@@ -1,17 +1,8 @@
 import math
 from secrets import token_hex
 
-from flask import (
-    Blueprint,
-    Flask,
-    abort,
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    request,
-    url_for,
-)
+from flask import Blueprint, Flask, abort, current_app, flash, redirect
+from flask import render_template, request, url_for
 
 from varasto import Varasto
 
@@ -65,6 +56,15 @@ def update_stock(warehouse_id, action):
         return _redirect("Enter a valid amount greater than zero.", "error")
 
     return _redirect(_change_stock(warehouse, action, amount))
+
+
+@web.post("/warehouses/<int:warehouse_id>/delete")
+def delete_warehouse(warehouse_id):
+    warehouses = current_app.config["WAREHOUSES"]
+    if warehouse_id not in warehouses:
+        abort(404)
+    name = warehouses.pop(warehouse_id)["name"]
+    return _redirect(f"Deleted warehouse: {name}.")
 
 
 def _change_stock(warehouse, action, amount):

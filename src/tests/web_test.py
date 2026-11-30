@@ -47,3 +47,15 @@ class TestWarehouseWebApp(unittest.TestCase):
         response = self.client.post("/warehouses/42/add", data={"amount": "1"})
 
         self.assertEqual(response.status_code, 404)
+
+    def test_delete_warehouse(self):
+        self.client.post("/warehouses", data={"name": "Food", "capacity": "10"})
+        self.assertIn(b"Delete warehouse", self.client.get("/").data)
+
+        response = self.client.post("/warehouses/1/delete")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(b"Deleted warehouse: Food.", self.client.get("/").data)
+        self.assertEqual(
+            self.client.post("/warehouses/1/delete").status_code, 404
+        )
