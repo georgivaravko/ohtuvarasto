@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ohtuvarasto</title>
+  </head>
+  <body>
+    <main>
+      <h1>Ohtuvarasto</h1>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <ul aria-live="polite">
+            {% for category, message in messages %}
+              <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% endwith %}
+
+      <section>
+        <h2>Create a warehouse</h2>
+        <form action="{{ url_for('web.create_warehouse') }}" method="post">
+          <label for="name">Name</label>
+          <input id="name" name="name" required>
+          <label for="capacity">Capacity</label>
+          <input id="capacity" name="capacity" type="number" min="0" step="any" required>
+          <button type="submit">Create warehouse</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Warehouses</h2>
+        {% if warehouses %}
+          {% for warehouse_id, warehouse in warehouses.items() %}
+            <article>
+              <h3>{{ warehouse.name }}</h3>
+              <p>Balance: {{ warehouse.stock.saldo }} / {{ warehouse.stock.tilavuus }}</p>
+              <p>Space available: {{ warehouse.stock.paljonko_mahtuu() }}</p>
+              <form action="{{ url_for('web.delete_warehouse', warehouse_id=warehouse_id) }}" method="post">
+                <button type="submit">Delete warehouse</button>
+              </form>
+              <form action="{{ url_for('web.update_stock', warehouse_id=warehouse_id, action='add') }}" method="post">
+                <label for="add-{{ warehouse_id }}">Amount to add</label>
+                <input id="add-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
+                <button type="submit">Add stock</button>
+              </form>
+              <form action="{{ url_for('web.update_stock', warehouse_id=warehouse_id, action='remove') }}" method="post">
+                <label for="remove-{{ warehouse_id }}">Amount to remove</label>
+                <input id="remove-{{ warehouse_id }}" name="amount" type="number" min="0" step="any" required>
+                <button type="submit">Remove stock</button>
+              </form>
+            </article>
+          {% endfor %}
+        {% else %}
+          <p>No warehouses yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
